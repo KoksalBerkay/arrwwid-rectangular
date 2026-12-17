@@ -1,0 +1,219 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,mathtools}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Optimal fragmentation of spatial scans with rectangular tiles},
+  pdfauthor={K\"oksal Berkay Denkta{\c s}}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\intt}{\operatorname{int}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\clamp}{\operatorname{clamp}}
+
+\title[Optimal fragmentation of spatial scans]{Optimal fragmentation of spatial scans\\with rectangular tiles}
+\author[K. B. Denkta{\c s}]{K\"oksal Berkay Denkta{\c s}}
+\thanks{\href{https://orcid.org/0009-0008-9261-1007}{ORCID: 0009-0008-9261-1007}.}
+\date{18 December 2026}
+\subjclass[2020]{Primary 68U05; Secondary 54F45, 52C22}
+\keywords{Arrwwid number, space-filling curve, rectangular tiling, covering dimension}
+
+\begin{document}
+\begin{abstract}
+How many contiguous pieces of a spatial scan suffice to cover a ball without reading more than a constant multiple of its volume? I prove that the minimum possible number is \(d+1\) in every dimension \(d\geq 2\). The lower bound does not require convex tiles, or even a tiling for continuous curves whose interval images have measure proportional to interval length. I attain the bound with a continuous curve on a finite-rule tiling by axis-aligned boxes. The construction uses staggered ternary cuts: distinct cut planes are separated at the scale at which they are used, and three successive slabs allow the curve to enter and leave a box at opposite corners. In dimension three this answers both Haverkort's question about nonconvex tiles and his question whether rectangular tiles can attain four or five.
+\end{abstract}
+\maketitle
+
+\section{The problem}
+
+A spatial index can store points in a one-dimensional order. To retrieve a ball in space, the index reads several intervals in that order. Fewer intervals mean fewer jumps; shorter intervals mean less irrelevant material. The parameter studied here is the smallest number of intervals that permits a constant-factor bound on the volume read. It is a worst-case geometric guarantee, not a statement about the number of data points or about wall-clock performance.
+
+Asano, Ranjan, Roos, Welzl and Widmayer~\cite{Asano} studied this way of covering queries. Haverkort~\cite{Haverkort} named the parameter the \emph{Arrwwid number}. He proved a lower bound of four for scans of convex polyhedral tiles in three dimensions and gave a recursive tiling by nonrectangular tiles that attains four. His best three-dimensional tiling by rectangular boxes attained six; he asked whether four or five was possible with boxes~\cite[\S4.2]{Haverkort}. He also asked whether the geometric restrictions in his lower bounds could be removed~\cite[\S7]{Haverkort}. Both questions already appear in his February 2010 preprint. At Dagstuhl in 2013 he posed the nonconvex three-dimensional question again, describing continuous curves for which the image of each time interval has the same measure as its length~\cite{Dagstuhl}.
+
+\begin{definition}
+Let \(U\subset\R^d\) be compact with nonempty interior. For a continuous surjection \(f:[0,1]\to U\), a fragment is \(f([a,b])\) for \(0\leq a\leq b\leq 1\). A scan's \emph{Arrwwid number} is the least integer \(k\) for which there is \(C<\infty\) such that every closed ball \(B\subset U\) of positive radius is covered by at most \(k\) fragments with sum of volumes at most \(C\vol(B)\). For an unordered tiling the definition uses tiles instead of fragments. I call \(f\) \emph{volume-parameterized} if
+\[
+  \vol(f([a,b]))=(b-a)\vol(U)\qquad(0\leq a\leq b\leq 1).
+\]
+\end{definition}
+
+The sum convention agrees with the original problem. The lower bound below in fact applies even when one charges only the volume of the union.
+
+\begin{theorem}[Sharp fragmentation]\label{thm:main}
+For every \(d\geq 2\):
+\begin{enumerate}
+\item Every volume-parameterized continuous surjection onto a compact subset of \(\R^d\) with nonempty interior has Arrwwid number at least \(d+1\). The same bound holds for the ordered recursive scans, including scans with jumps, specified in Section~\ref{sec:ordered}.
+\item The unit cube admits a finite-rule recursive tiling by axis-aligned boxes and a volume-parameterized continuous scan of that tiling, each with Arrwwid number \(d+1\). Every tile is the image of its time interval.
+\end{enumerate}
+\end{theorem}
+
+The lower-bound proof separates two issues. First, visits to the same point at widely separated times cannot share a fragment of small volume. Second, a dimension argument forces \(d+1\) visits somewhere in every interior cube. Haverkort suggested the relevance of multiplicity in~\cite[\S7]{Haverkort}; the two issues must be distinguished because the connectors used to draw a jumping order as a continuous curve do not represent actual visits in that order.
+
+\section{A dimension lemma}
+
+\begin{lemma}[Lebesgue's cube covering lemma]\label{lem:cube}
+Let a \(d\)-dimensional cube of side \(\ell\) be covered by finitely many closed subsets of diameter strictly less than \(\ell\). Some point belongs to at least \(d+1\) members.
+\end{lemma}
+
+\begin{proof}
+Rescale the cube to \([0,1]^d\), and omit empty cover members \(F_i\). Suppose no \(d+1\) of them meet. For sufficiently small \(\epsilon>0\), the relative \(\epsilon\)-neighborhoods of the \(F_i\) still have empty \((d+1)\)-fold intersections and still meet no pair of opposite faces. Both assertions follow by finiteness and compactness: otherwise a sequence of exceptional points with \(\epsilon\downarrow 0\) would have a limit witnessing the corresponding forbidden intersection or face contact.
+
+For each neighborhood choose a cube vertex \(v_i\) whose coordinate agrees with every face the neighborhood meets. This is possible because opposite faces are not both met. Put \(w_i(x)=\max(0,\epsilon-\operatorname{dist}(x,F_i))\). The continuous map \(G(x)=\sum_i w_i(x)v_i/\sum_i w_i(x)\) carries each face into itself. It is onto the cube interior: for an interior target \(y\), apply Brouwer's fixed-point theorem to
+\[
+ x\longmapsto \clamp\bigl(x+y-G(x)\bigr),
+\]
+where the clamp acts coordinatewise to \([0,1]\). A fixed point cannot lie on a face, because on that face the corresponding coordinate of \(G\) equals that of \(x\), making the new coordinate \(y_i\in(0,1)\). At an interior fixed point the clamp leaves the coordinates unchanged, giving \(G(x)=y\). But at most \(d\) weights are positive at any \(x\). The image of \(G\) thus lies in a finite union of convex hulls of at most \(d\) vertices, which has empty interior. This is a contradiction.
+\end{proof}
+
+Hurewicz studied how multiplicity constrains the dimension of images; see~\cite{Debski}. Lemma~\ref{lem:cube} avoids invoking such a theorem for a jumping order.
+
+\section{The continuous lower bound}\label{sec:continuous}
+
+Write \(f^{-1}(x)\) for the set of times at which \(f\) visits \(x\). If \(f\) is volume-parameterized, almost every point of \(U\) has just one visit. Indeed, the images of two rational closed intervals \(I,J\) with strictly separated times can overlap only on a null set: partition their enclosing interval into \(I\), \(J\), and the intervening gap \(G\), and compare \(\vol(f(I\cup G\cup J))=\vol(f(I))+\vol(f(G))+\vol(f(J))\) with \(\vol(f(I)\cup f(G)\cup f(J))+\vol(f(I)\cap f(J))\leq\vol(f(I))+\vol(f(G))+\vol(f(J))\). Every point with two distinct visits belongs to an intersection of this kind. These intervals can be chosen from a countable set, allowing \(0\) and \(1\) as endpoints. In particular, every open time interval contains a time whose image has just one visit, since it contains a closed interval of positive length whose image has positive volume.
+
+\begin{lemma}[Separated visits]\label{lem:visits}
+If \(x\in\intt U\) has at least \(k+1\) distinct visits, then there are \(r_0>0\) and \(M>0\) such that every cover of \(B(x,r)\) by at most \(k\) fragments, for \(0<r<r_0\), has volume at least \(M\), even when volume is charged only on their union.
+\end{lemma}
+
+\begin{proof}
+Choose \(k+1\) visits and disjoint time neighborhoods \(J_1,\ldots,J_{k+1}\) around them in order. Fix a closed interval of positive length in each intervening gap, and take \(M\) to be the smallest of the volumes of their images. For each sufficiently small \(r>0\), continuity gives a closed interval of positive length within each \(J_i\) whose image lies in \(B(x,r)\). The interval can be one-sided at \(0\) or \(1\). Its image has positive volume, so contains a point \(x_i\) with just one visit. A fragment that covers \(x_i\) must include its visit time. At most \(k\) fragments cannot cover all the \(x_i\) without one of them spanning an entire fixed gap interval. That fragment alone has volume at least \(M\).
+\end{proof}
+
+Now fix a closed cube \(Q\subset\intt U\) with positive side length \(\ell\). If all its points have at most \(d\) visits, choose a finite partition of time with mesh so small that every interval image has diameter less than \(\ell\). Use only singleton-visit times as interior cut points, as density and uniform continuity permit. The closed images of the intervals, intersected with \(Q\), cover \(Q\). Each membership of \(x\) in a cover member is witnessed by a visit. A witness shared by two intervals must be a cut point; in that case \(x\) has just this one visit and belongs to at most two members. In all other cases the witnesses are distinct. The multiplicity is therefore at most \(\max(d,2)=d\), contrary to Lemma~\ref{lem:cube}. Thus every such \(Q\) contains a point with at least \(d+1\) visits. Applying Lemma~\ref{lem:visits} at that point, with \(k=d\), proves the continuous lower bound. It also gives a point in every interior cube where reading only \(d\) fragments entails a fixed positive absolute volume for arbitrarily small balls.
+
+\section{Ordered recursive scans, including jumps}\label{sec:ordered}
+
+Here the tiles at each depth form a finite compact cover; every parent is covered by its children. The largest tile diameter tends to zero. Tiles have positive volume, and the partition has one of the following two properties: either every tile has nonempty interior and distinct tiles at the same depth have disjoint interiors, or distinct tiles at the same depth overlap only on null sets. At each depth the ordering gives closed time intervals with positive lengths, consecutive except for shared endpoints. The children partition the time interval of the parent in their given order. I assume the time mesh tends to zero. In Haverkort's model times are proportional to volume; shrinking diameters give the stated time-mesh condition. This formulation allows nonconvex tiles, nonstationary rules and jumps.
+
+Define the closed correspondence
+\[
+ \Gamma=\bigcap_{n\geq 0}\ \bigcup_{T\text{ of depth }n}(I_T\times T),
+ \qquad F[a,b]=\{x:(t,x)\in\Gamma\text{ for some }t\in[a,b]\}.
+\]
+I count the distinct first coordinates of \((t,x)\in\Gamma\) as the visits to \(x\). The sets defining \(\Gamma\) are nested and compact. The projections of \(\Gamma\) onto time and onto space are surjective, by choosing successive children whose intervals or tiles contain the point in question and taking the nested intersection in the other coordinate.
+
+The \(F[a,b]\) are the closed fragments. They are at least as large as the prefix--postfix fragments of~\cite[\S3.1]{Haverkort}, irrespective of the convention for retaining an endpoint. To see this, a point in the prefix at \(b\) has some address at or before \(b\): it is either in a completed prefix tile, or, if a terminal point is retained, in every tile of the unfinished chain at \(b\). A point with any address strictly before \(a\) belongs to a whole sufficiently fine tile completed before \(a\) and cannot belong to the postfix at \(a\). Their intersection therefore lies in \(F[a,b]\). It suffices to prove the lower bound for these larger fragments.
+
+\begin{lemma}[Regular times and jumps]\label{lem:regular}
+Away from finite-depth time endpoints, \(\Gamma\) assigns exactly one point to each time. At a finite-depth endpoint in \((0,1)\) it assigns the left and right limits, which may coincide. At \(0\) and \(1\) it assigns the one-sided limit. Moreover, in the interior of the time interval of any tile there is a time \(t\) for which the only spatial point assigned is a point with no other visit.
+\end{lemma}
+
+\begin{proof}
+Away from the endpoints there is a unique tile at every depth over the given time, and the diameters shrink. At an endpoint, the immediately preceding tiles at all sufficiently fine levels form a nested chain, as do the immediately following tiles. Each chain converges to one point. All spatial values at times sufficiently close on the corresponding side lie in the corresponding fine tile, proving the claims about one-sided limits and that there are no other values.
+
+The spatial points assigned to all finite-depth time endpoints form a countable set. In the disjoint-interior case, take a point in the interior of the given tile avoiding this set and every tile boundary. This is possible by the Baire category theorem, because the boundary of a closed set is nowhere dense. In the measure-disjoint case, take a point of the tile outside this countable set and all depthwise overlap sets; the original tile has positive volume. In either case the spatial point has a unique tile at each depth and hence a unique time, not an endpoint. This proves the last assertion.
+\end{proof}
+
+In this setting the proof of Lemma~\ref{lem:visits} still works. Use the time mesh to put a complete positive-volume tile interval in each fixed gap. Any closed fragment spanning one of these intervals contains its whole tile. At each visit \((t,x)\in\Gamma\) and for any sufficiently small ball about \(x\), a fine tile over this pair is wholly in the ball and its time interval wholly in the chosen neighborhood of the visit. Lemma~\ref{lem:regular} provides the uniquely addressed point of that tile. This proves the same fixed-volume penalty.
+
+It remains to force separated visits. Choose a cube \(Q\subset\intt U\) of side \(\ell\) and a depth whose tiles have diameter at most \(\eta<\ell/2\). Cut time at every jump among the endpoints of this depth and at one singleton-visit time inside each interval of that depth, which exists by Lemma~\ref{lem:regular}. Include \(0\) and \(1\). For each open interval between consecutive cuts take the closure of its correspondence image, intersected with \(Q\). It lies in at most two adjacent tiles of the chosen depth. If it encounters two, the boundary between them was not a jump and they share the common limit. Hence the closure has diameter at most \(2\eta\). These closed sets cover \(Q\): a value at a cut belongs to at least one neighboring closure by the one-sided limit property, and every other time is in one of the open intervals.
+
+For each membership of \(x\), choose values from the corresponding open time interval tending to \(x\) and take a convergent subsequence of their times. Its limit gives a witnessing visit, by closedness of \(\Gamma\). If a shared cut witnesses membership in two intervals, that cut cannot be a jump: at a jump the two closures can only use the distinct respective limits at the common endpoint. An interior cut that is not a jump was chosen at a singleton-visit time, so then \(x\) belongs to at most two members. Thus if there were no \(d+1\) visits at any point of \(Q\), the closed cover would have multiplicity at most \(d\). Lemma~\ref{lem:cube} contradicts this. The fixed-volume penalty proves the ordered lower bound of Theorem~\ref{thm:main}, without using tile shapes.
+
+\section{Optimal boxes and a continuous order}\label{sec:construction}
+
+I next construct boxes that attain the bound. The two ingredients are a choice of distinct grid phases for nearby parallel cut faces and a traversal with opposite-corner gates.
+
+\subsection*{The cuts}
+For the fixed dimension \(d\), use the constants and scales
+\[
+  P=2\cdot 32^{d-1},\qquad K=12P,\qquad
+  s_m=4^{-m},\qquad \delta_m=s_m/K \quad(m\geq 0).
+\]
+Start at depth zero with \([0,1]^d\). In depth \(m-1\) every side length of each box lies in \((s_{m-1}/4,s_{m-1}]\). Refine each box as follows to obtain its depth-\(m\) children. If its current side along the least index \(j\) with length \(L>s_m\) starts at \(a_j\), split it into three slabs using two planes orthogonal to axis \(j\), with their coordinates in the intervals
+\[
+ a_j+[L/4,L/3]\quad\text{and}\quad a_j+[2L/3,3L/4].
+ \tag{1}\label{eq:bands}
+\]
+Choose these coordinates on \(\delta_m\Z\). For the current lower corner \(a\), form a base-32 integer \(c\in\{0,\ldots,32^{d-1}-1\}\) using the digits
+\(\lfloor 4a_i/s_m\rfloor \bmod 32\) for \(i\ne j\), in increasing order. In each interval in~\eqref{eq:bands} take the least grid point whose index is \(2c+1\bmod P\). Each interval has length \(L/12>P\delta_m\), so this rule always succeeds. Continue until there are no sides longer than \(s_m\). During this process all sides lie in \((s_m/4,4s_m]\): an axis that is cut only creates sides of lengths between \(L/4\) and \(L/2\). Along any branch there are at most two splits per axis in this depth transition, so it terminates. Because each starting side is longer than \(s_m\), each transition actually subdivides its parent.
+
+\subsection*{Why a tiny ball meets few boxes}
+Take a closed ball of diameter less than \(\delta_n\), and count the subdivision faces it intersects through depth \(n\). All those faces lie on the \(\delta_n\) grid, so along each axis the ball meets at most one possible cut coordinate. Two cuts from different depths cannot share a coordinate: a new grid index is odd while a coordinate inherited from a coarser grid has an index divisible by four.
+
+Consider two cuts orthogonal to the same axis \(j\) within one depth \(m\leq n\). If one of the two boxes is a descendant of the other in the current subdivision, it cannot reuse the earlier strict cut coordinate. Otherwise their interiors are disjoint. If they used the same coordinate, the \(j\)-intervals of their boxes would overlap in their interiors. Thus for some \(i\ne j\) their \(i\)-intervals have disjoint interiors, and their lower endpoints along \(i\) differ by more than \(s_m/4\). Their floor digits before reduction modulo \(32\) differ. If both faces meet the ball, the lower corners differ along every axis by at most \(4s_m+\delta_n\), since their boxes have sides at most \(4s_m\). Since \(4(4s_m+\delta_n)/s_m\leq 16+4/K<17\), the floor digits differ by strictly less than \(18\), hence by at most \(17\); the unequal digits remain unequal modulo \(32\). The cut phases are different. These arguments rule out two distinct faces at the same coordinate and axis meeting the ball.
+
+There are at most \(d\) intersected cut faces in all. When a box is split into slabs, the number of intersected current boxes increases by at most the number of new cut faces that meet the ball. In fact the intersection of the ball with the original box is convex. Its projection along the splitting axis is an interval, which meets at least one intervening cut coordinate for each extra slab touched. This also handles tangencies to closed boxes. Starting from one box, the ball therefore meets at most \(d+1\) depth-\(n\) boxes.
+
+For a ball of radius \(r<\delta_0/2\) use the largest \(n\geq 0\) for which \(2r<\delta_n\); then \(\delta_{n+1}\leq 2r\), so \(s_n\leq 8Kr\). Each selected box has volume at most \(s_n^d\), hence their total volume is at most \((d+1)(8Kr)^d\). Larger balls can use the whole cube, within the same bound. This proves the desired tiling upper bound with the explicit cover ratio \((d+1)(8K)^d/\vol(B(0,1))\).
+
+\subsection*{A finite set of rules}
+A tile type at depth \(m-1\) stores its integer side lengths in units of \(\delta_{m-1}\) and the integers \(a_i/\delta_{m-1}\) modulo \(R=96P\). The lengths belong to a fixed finite range. Multiplying the integers represented by a type by \(4\) switches to units of \(\delta_m\). Writing \(q_i=a_i/\delta_m\), we have \(4a_i/s_m=4q_i/(12P)=q_i/(3P)\), so the phase digit is \(\lfloor q_i/(3P)\rfloor\bmod 32\), which is fixed by \(q_i\bmod R\) because \(32\cdot 3P=96P=R\). The least admissible coordinate in each band is therefore determined relative to the lower corner by the recorded type and the current subdivision offsets. The child lengths and residues are then determined. Grouping each finite depth transition into a single rule gives finitely many fixed child patterns and child labels. The passage to a child uses a similarity with scale \(1/4\) between the integer-coordinate type boxes. This is the finite-rule model of~\cite[\S2.1]{Haverkort}, not a subdivision requiring information from neighboring tiles.
+
+\subsection*{Opposite corners give a continuous order}
+Assign each box an entry corner and the opposite exit corner, and include the entry corner in its type. At a split, visit the three slabs from the entry side. Within a slab the exit is its corner opposite the entry. At a shared face the exit of the earlier slab is the entry of the next one. Every transverse coordinate switches corners three times, hence finishes at the opposite value; the splitting coordinate moves from the first side to the far side. Thus the three oriented slabs realize the assigned parent gates. Figure~\ref{fig:gates} shows the two-dimensional version. All deeper gates follow from these local choices.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.32cm,y=0.92cm,>=Stealth]
+  \fill[black!4] (0,0) rectangle (1.15,1.38);
+  \fill[black!10] (1.15,0) rectangle (2.82,1.38);
+  \fill[black!4] (2.82,0) rectangle (4,1.38);
+  \draw[semithick] (0,0) rectangle (4,1.38);
+  \draw[semithick] (1.15,0)--(1.15,1.38) (2.82,0)--(2.82,1.38);
+  \foreach \xa/\ya/\xb/\yb in {0/0/1.15/1.38,1.15/1.38/2.82/0,2.82/0/4/1.38}{
+    \draw[semithick,-{Stealth[length=2.8mm]}] (\xa,\ya)--({(\xa+\xb)/2},{(\ya+\yb)/2});
+    \draw[semithick] ({(\xa+\xb)/2},{(\ya+\yb)/2})--(\xb,\yb);
+  }
+  \fill (0,0) circle[radius=1.4pt] node[below left] {entry};
+  \fill (1.15,1.38) circle[radius=1.4pt];
+  \fill (2.82,0) circle[radius=1.4pt];
+  \fill (4,1.38) circle[radius=1.4pt] node[above right] {exit};
+\end{tikzpicture}
+\caption{Three ordered slabs. The diagonals show only the corner gates, not the limiting curve.}
+\label{fig:gates}
+\end{figure}
+
+Assign each box a closed time interval with length equal to its volume, concatenating the children in their order. At depth \(n\), linearly traverse each box between its gates in its time interval. Adjacent linear pieces meet, so the polygonal map is continuous. All deeper polygonal maps stay in that same box over its assigned interval, including at the gates. As the largest diameter tends to zero, the maps converge uniformly to a continuous \(f:[0,1]\to[0,1]^d\). It maps each tile interval onto the whole tile: it maps into it by construction, and for any point of the tile a nested chain of child boxes containing that point gives a time in the intersection of the associated intervals. The diameters shrink to zero, so the image of that time is the chosen point.
+
+For every interval \([a,b]\), the volumes of the tiles with time intervals completely included in \([a,b]\) give a lower bound on \(\vol(f([a,b]))\). The tiles whose time intervals intersect \([a,b]\) give an upper bound. The bounds are sums because different boxes of the same depth overlap only on their boundaries. The total length added or lost by partial intervals at \(a,b\) tends to zero with the largest depth-\(n\) interval, even if an endpoint lies on a cut. Thus \(\vol(f([a,b]))=b-a\). Each tile used in the ball cover is an actual contiguous fragment of this curve. The upper bound follows for the continuous scan. The lower bound for continuous scans from Section~\ref{sec:continuous} also forces the tiling number to be at least \(d+1\), since any tile cover gives a continuous fragment cover. This proves Theorem~\ref{thm:main}.
+
+\section{Use and scope}
+
+The construction uses only exact axis-aligned comparisons. There is no need to materialize the finite rule table: for a query ball, descend through the cuts to the depth determined by \(r\), testing whether the child boxes intersect it. There are at most \(d+1\) intersected leaves, and the route to any leaf uses at most \(2dn\) ternary splits. The associated time intervals can be found by adding volumes in order. For rational query coordinates and radius, the box--ball intersection tests can use squared distances, computed with rational arithmetic. The explicit bound on the volume factor is large; small constants, the behavior on actual point data, and the running time of a storage implementation are separate questions. The theorem does not require all boxes to be similar to one another and makes no claim about a single-rule uniform tiling.
+
+The companion Lean file verifies the integer cut arithmetic, phase separation, gate identities, and finite counting arguments. The compactness, cube covering, volume and limiting-curve arguments are proved in the paper but not mechanized in that file. A separate exact checker regenerates sample tilings and query covers.
+
+\newpage
+\section*{AI Usage Declaration}
+
+I used GPT 6.3 Astra with Max reasoning for public-literature exploration, development and checking of the mathematical arguments, preparation of the accompanying verification code, and drafting and editing this manuscript. Gemini 4 Neon reviewed the manuscript and edited the exposition. The accompanying verification notes distinguish kernel-checked statements, finite computational tests, and the full paper proofs. No external peer review is reported.
+
+\begin{thebibliography}{9}
+\bibitem{Asano}
+T. Asano, D. Ranjan, T. Roos, E. Welzl, and P. Widmayer,
+\emph{Space-filling curves and their use in the design of geometric data structures},
+Theoret. Comput. Sci. \textbf{181} (1997), no.~1, 3--15.
+\href{https://doi.org/10.1016/S0304-3975(96)00259-9}{DOI: 10.1016/S0304-3975(96)00259-9}.
+
+\bibitem{Debski}
+W. D\k{e}bski and J. Mioduszewski,
+\emph{Multiplicities of Peano maps: on a less known theorem by Hurewicz},
+Ann. Math. Sil. \textbf{9} (1995), 11--15.
+\href{https://journals.us.edu.pl/index.php/AMSIL/article/view/14200}{Journal record}.
+
+\bibitem{Haverkort}
+H. Haverkort,
+\emph{Recursive tilings and space-filling curves with little fragmentation},
+J. Comput. Geom. \textbf{2} (2011), no.~1, 92--127.
+\href{https://doi.org/10.20382/jocg.v2i1a6}{DOI: 10.20382/jocg.v2i1a6}.
+Preprint \href{https://arxiv.org/abs/1002.1843}{arXiv:1002.1843}, 2010.
+
+\bibitem{Dagstuhl}
+H. J. Haverkort,
+\emph{Geometric properties of space-filling curves: some results and open problems},
+in O. Cheong, K. Mehlhorn, and M. Teillaud (eds.),
+Computational Geometry (Dagstuhl Seminar 13101),
+Dagstuhl Rep. \textbf{3} (2013), no.~3, \S3.15, p.~13.
+\href{https://doi.org/10.4230/DagRep.3.3.1}{DOI: 10.4230/DagRep.3.3.1}.
+\end{thebibliography}
+\end{document}
+
